@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from selene import browser, have
 
 
@@ -19,6 +21,9 @@ def test_fill_first_form():
     browser.element('#subjectsInput').type('Eco').press_enter()
     browser.element('label[for="hobbies-checkbox-3"]').click()
 
+    picture_path = str(Path(__file__).parent.parent.joinpath('resources', "ava.jpg").resolve())
+    browser.element('#uploadPicture').set_value(picture_path)
+
     browser.element('#currentAddress').type('Москва, Арбат 1')
 
     browser.element('#state').click()
@@ -32,22 +37,18 @@ def test_fill_first_form():
     browser.element('#example-modal-sizes-title-lg').should(
         have.text('Thanks for submitting the form')
     )
-    browser.element('.table-responsive').should(
-        have.text('Elza Subbotina')
-    ).should(
-        have.text('elza_subbotina@random.com')
-    ).should(
-        have.text('Female')
-    ).should(
-        have.text('9562856284')
-    ).should(
-        have.text('09 April,2000')
-    ).should(
-        have.text('Economics')
-    ).should(
-        have.text('Music')
-    ).should(
-        have.text('Москва, Арбат 1')
-    ).should(
-        have.text('NCR Noida')
+
+    browser.all('.modal-content table tbody tr td:nth-child(2)').should(
+        have.exact_texts(
+            'Elza Subbotina',
+            'elza_subbotina@random.com',
+            'Female',
+            '9562856284',
+            '09 April,2000',
+            'Economics',
+            'Music',
+            'ava.jpg',
+            'Москва, Арбат 1',
+            'NCR Noida'
+        )
     )
